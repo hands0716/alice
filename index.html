@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8bc9ef">
+<title>English Adventure</title>
+<style>
+:root{--ink:#40334b;--cream:#fff8e9;--pink:#ffd8dc;--yellow:#ffd66f;--green:#b9df9d;--blue:#bfe4fa;--line:#edcba2}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--ink);background:linear-gradient(#b9e4fa 0 38%,#d9efc5 38%);min-height:100vh}
+header{padding:14px max(16px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:center;gap:10px;background:#ffffffb8;backdrop-filter:blur(8px);position:sticky;top:0;z-index:5}
+.logo{font-weight:1000;font-size:20px;color:#5d658b}.stats{font-weight:800;background:#fff;border:2px solid #f2d49d;border-radius:30px;padding:8px 12px;white-space:nowrap}
+main{max-width:980px;margin:auto;padding:16px}.hero{background:linear-gradient(135deg,#fff7df,#ffe5e5);border:3px solid white;border-radius:26px;padding:20px;box-shadow:0 5px 0 #d6b98f;text-align:center}
+.mascot{font-size:54px}.hero h1{margin:3px 0;font-size:clamp(24px,5vw,38px)}.hero p{margin:6px 0 0}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+button{font:inherit;color:inherit;border:2px solid #e7c99e;border-radius:17px;background:var(--cream);padding:12px 10px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #d8b98d}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #d8b98d}button.primary{background:var(--yellow)}button.softpink{background:var(--pink)}button.softgreen{background:var(--green)}
+.panel{background:#fffaf0;border:3px solid white;border-radius:24px;padding:18px;box-shadow:0 5px 0 #d6b98f;margin:14px 0}
+h2{margin:0 0 12px}.muted{opacity:.72;font-size:14px}.word{font-size:clamp(30px,7vw,46px);font-weight:950;margin:8px 0}.meaning{font-size:22px;font-weight:800}.pill{display:inline-block;background:#e8e4ff;border-radius:20px;padding:5px 10px;font-size:13px;font-weight:800;margin:3px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.actions{display:flex;gap:10px;margin-top:16px}.actions button{flex:1}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.choice{min-height:64px;background:#fff;border-color:#e8c8b0}.choice.correct{background:#c8edb1}.choice.wrong{background:#ffd0d0}
+.progress{height:12px;background:#eee0c8;border-radius:20px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:#f4bd45;width:0}
+.wordlist{display:grid;gap:8px}.wordrow{display:flex;justify-content:space-between;align-items:center;background:white;border-radius:13px;padding:10px;gap:8px}.wordrow small{display:block;opacity:.7}.wordrow button{padding:7px 10px}
+.notice{background:#eaf5ff;border-radius:14px;padding:10px;margin-top:10px}.hide{display:none}
+footer{text-align:center;padding:20px;font-size:12px;opacity:.65}
+@media(max-width:560px){nav{grid-template-columns:repeat(2,1fr)}main{padding:12px}.panel{padding:15px}.stats{font-size:13px;padding:7px 9px}}
+</style></head>
+<body>
+<header><div class="logo">🌿 English Adventure</div><div class="stats">⭐ <span id="stars">0</span>　🪙 <span id="coins">0</span></div></header>
+<main>
+<section class="hero"><div class="mascot">🐰 🦊 🐻</div><h1>오늘의 영어 모험!</h1><p>동물 친구들과 단어를 배우고 마을을 탐험해요.</p></section>
+<nav>
+<button onclick="show('study')">📖 단어 학습</button><button onclick="startQuiz()">🎮 퀴즈</button><button onclick="show('collection')">🎒 단어 도감</button><button onclick="show('rewards')">🏡 보상·마을</button>
+</nav>
+<section id="home" class="panel"><h2>✨ 오늘의 목표</h2><div id="goalText">단어를 공부하고 퀴즈에 도전해 보세요!</div><div class="progress"><span id="homeProgress"></span></div><div class="row"><button class="primary" onclick="show('study')">공부 시작하기 →</button><button class="softgreen" onclick="startQuiz()">퀴즈 도전하기 →</button></div><div class="notice">💡 학습 기록은 현재 기기의 브라우저에 저장돼요.</div></section>
+<section id="study" class="panel hide"><div class="row"><div><span class="pill" id="studyCount">1 / 22</span><span class="pill">CORE VOCABULARY</span></div><button onclick="show('home')">홈으로</button></div><div class="word" id="sWord"></div><div class="muted" id="sPos"></div><div class="row"><div class="meaning" id="sMeaning"></div><button class="primary" onclick="speak(current().word)">🔊 발음 듣기</button></div><hr style="border:0;border-top:1px solid #ead8bf;margin:15px 0"><p><b>영어 정의</b><br><span id="sDef"></span></p><p><b>동의어</b><br><span id="sSyn"></span></p><p><b>반의어</b><br><span id="sAnt"></span></p><div class="actions"><button onclick="moveStudy(-1)">← 이전</button><button class="primary" onclick="markLearned()">외웠어요 ✓</button><button onclick="moveStudy(1)">다음 →</button></div><div class="muted" id="learnedStatus"></div></section>
+<section id="quiz" class="panel hide"><div class="row"><span class="pill" id="qCount">1 / 10</span><span class="pill">정답을 골라보세요!</span></div><h2 id="qPrompt"></h2><div class="word" id="qWord"></div><div class="grid" id="choices"></div><p id="feedback" aria-live="polite"></p><button class="primary hide" id="nextQ" onclick="nextQuestion()">다음 문제 →</button></section>
+<section id="collection" class="panel hide"><h2>📚 나의 단어 도감</h2><p class="muted">단어를 눌러 발음을 들을 수 있어요.</p><div class="wordlist" id="wordList"></div></section>
+<section id="rewards" class="panel hide"><h2>🎁 나의 모험 보상</h2><div class="mascot">🏡 🌳 🌷</div><h2 id="levelText">Lv. 1 작은 마을</h2><p>퀴즈 정답과 학습으로 별과 코인을 모아보세요!</p><div class="row"><div class="panel">⭐ 별 <b id="rStars">0</b></div><div class="panel">🪙 코인 <b id="rCoins">0</b></div></div><button class="primary" onclick="show('study')">단어 더 공부하기</button></section>
+</main><footer>English Adventure · 교재 Chapter 04 · 46–67</footer>
+<script>
+const words=[
+[46,"monarch","n","군주","a ruler such as a king, queen, or emperor","sovereign, ruler","commoner"],
+[47,"charismatic","a","카리스마가 있는","having unusually strong personal allure or appeal","charming, captivating","unappealing"],
+[48,"dictator","n","독재자","a ruler who has total authority","autocrat, tyrant","democrat"],
+[49,"elect","v","선출하다","to choose by means of voting","choose, select","reject"],
+[50,"wield","v","(권력 등을) 휘두르다, 쓰다","to have or use power, authority, or influence","exercise, use","relinquish"],
+[51,"absolute","a","절대적인","without limit, very great, or to the largest degree possible","total, complete","limited, partial"],
+[52,"beloved","a","사랑 받는","loved very much","cherished, adored","unloved"],
+[53,"overthrow","v","전복하다","to defeat or remove someone from power, using force","topple, oust","support, uphold"],
+[54,"abolish","v","폐지하다","to get rid of or do away with; end","eliminate, repeal","establish"],
+[55,"figurehead","n","명목상의 지도자","someone who has the position of a leader but who has no real power","nominal leader, symbolic leader","real leader"],
+[56,"political party","n","정당","a group brought together for a political purpose","party, political organization","—"],
+[57,"assume","v","가정하다","to accept something as true without question or proof","suppose, presume","prove, verify"],
+[58,"accomplish","v","이루다, 달성하다","to finish something successfully or to achieve something","achieve, complete","fail"],
+[59,"goal","n","목적","an aim or purpose","aim, objective","—"],
+[60,"legislature","n","입법부","a group of people within a government that has the power to make or change laws","law-making body, parliament","—"],
+[61,"unstable","a","불안정한","likely to change suddenly","insecure, unsettled","stable"],
+[62,"persecute","v","탄압하다, 박해하다","to treat people unfairly or cruelly over a period of time because of their race, religion, etc.","oppress, mistreat","protect"],
+[63,"election","n","선거","the process of choosing a person for office by voting","vote, poll","—"],
+[64,"prime minister","n","수상","the chief minister and head of a government with a parliament","premier, head of government","—"],
+[65,"constitution","n","헌법","a written set of rules by which a country, state, or organization is governed","charter, fundamental law","—"],
+[66,"rarely","ad","드물게, 좀처럼 ~하지 않는","not often; seldom","seldom, infrequently","often, frequently"],
+[67,"instability","n","불안정","the condition of being likely to change","uncertainty, volatility","stability"]
+].map(x=>({no:x[0],word:x[1],pos:x[2],meaning:x[3],def:x[4],syn:x[5],ant:x[6]}));
+let state=JSON.parse(localStorage.getItem("eaState")||'{"stars":0,"coins":0,"learned":[],"correct":0}');
+let si=0,qi=0,quizSet=[],answered=false;
+function save(){localStorage.setItem("eaState",JSON.stringify(state));updateStats()}
+function updateStats(){["stars","rStars"].forEach(id=>{let e=document.getElementById(id);if(e)e.textContent=state.stars});["coins","rCoins"].forEach(id=>{let e=document.getElementById(id);if(e)e.textContent=state.coins});let p=state.learned.length/22*100;document.getElementById("homeProgress").style.width=p+"%";document.getElementById("goalText").textContent=`22개 중 ${state.learned.length}개 학습 완료 · 퀴즈 정답 ${state.correct}개`;document.getElementById("levelText").textContent=`Lv. ${1+Math.floor((state.stars+state.correct*2)/30)} ${state.stars>=30?"꽃이 핀 마을":"작은 마을"}`}
+function show(id){document.querySelectorAll("main>section.panel").forEach(x=>x.classList.add("hide"));document.getElementById(id).classList.remove("hide");if(id==="study")renderStudy();if(id==="collection")renderList();if(id==="rewards")updateStats();window.scrollTo(0,0)}
+function current(){return words[si]}
+function renderStudy(){let w=current();document.getElementById("studyCount").textContent=`${si+1} / 22`;document.getElementById("sWord").textContent=w.word;document.getElementById("sPos").textContent=`${w.no}번 · 품사 ${w.pos}`;document.getElementById("sMeaning").textContent=w.meaning;document.getElementById("sDef").textContent=w.def;document.getElementById("sSyn").textContent=w.syn;document.getElementById("sAnt").textContent=w.ant;document.getElementById("learnedStatus").textContent=state.learned.includes(w.no)?"✅ 학습 완료한 단어예요.":"아직 학습 완료 표시를 하지 않았어요."}
+function moveStudy(d){si=(si+d+words.length)%words.length;renderStudy()}
+function markLearned(){if(!state.learned.includes(current().no)){state.learned.push(current().no);state.coins+=2;save()}if(si<words.length-1)si++;renderStudy()}
+function speak(t){if(!("speechSynthesis"in window)){alert("이 브라우저에서는 음성 재생을 지원하지 않아요.");return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.82;speechSynthesis.speak(u)}
+function renderList(){document.getElementById("wordList").innerHTML=words.map(w=>`<div class="wordrow"><div><b>${w.no}. ${w.word}</b><small>${w.meaning}</small></div><button onclick="speak('${w.word.replace(/'/g,"\\'")}')">🔊 듣기</button></div>`).join("")}
+function startQuiz(){quizSet=[...words].sort(()=>Math.random()-.5).slice(0,10);qi=0;show("quiz");renderQuestion()}
+function renderQuestion(){answered=false;let w=quizSet[qi];document.getElementById("qCount").textContent=`${qi+1} / ${quizSet.length}`;document.getElementById("qPrompt").textContent="다음 단어의 뜻은 무엇일까요?";document.getElementById("qWord").textContent=w.word;document.getElementById("feedback").textContent="";document.getElementById("nextQ").classList.add("hide");let opts=[w,...words.filter(x=>x.no!==w.no).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);document.getElementById("choices").innerHTML=opts.map(o=>`<button class="choice" data-no="${o.no}">${o.meaning}</button>`).join("");document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>answer(+b.dataset.no,w.no,b))}
+function answer(chosen,correct,btn){if(answered)return;answered=true;document.querySelectorAll(".choice").forEach(b=>{b.disabled=true;if(+b.dataset.no===correct)b.classList.add("correct")});if(chosen===correct){state.stars+=5;state.coins+=3;state.correct++;document.getElementById("feedback").textContent="🎉 정답이에요! 별 5개와 코인 3개를 받았어요."}else{btn.classList.add("wrong");document.getElementById("feedback").textContent="괜찮아요! 초록색 정답을 다시 확인해 보세요."}save();document.getElementById("nextQ").classList.remove("hide");document.getElementById("nextQ").textContent=qi===quizSet.length-1?"결과 보기":"다음 문제 →"}
+function nextQuestion(){if(qi<quizSet.length-1){qi++;renderQuestion()}else{document.getElementById("qPrompt").textContent="모험 완료!";document.getElementById("qWord").textContent="⭐ 잘했어요!";document.getElementById("choices").innerHTML="";document.getElementById("feedback").textContent="정답을 맞힐 때마다 별과 코인을 모았어요. 다시 도전하거나 단어를 복습해 보세요.";document.getElementById("nextQ").textContent="홈으로";document.getElementById("nextQ").onclick=()=>{document.getElementById("nextQ").onclick=nextQuestion;show("home")}}}
+updateStats();
+</script></body></html>
